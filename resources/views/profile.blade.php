@@ -1,7 +1,7 @@
 @extends('layout.layout')
 
 @section('content')
-    <x-header pageTitle="Profil Saya" breadcrumbItem="Profil" />
+    <x-header :pageTitle="'Profil ' . auth()->user()->name" breadcrumbItem="Profil" />
 
     <style>
         .profile-wrapper {
@@ -147,7 +147,89 @@
             border-color: #C48989;
             background-color: rgba(196, 137, 137, 0.02);
         }
+        /* Custom Notification UI */
+        .notification-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-left: 5px solid #C48989;
+            animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            overflow: hidden;
+        }
+
+        .notification-content {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+        }
+
+        .notification-icon {
+            margin-right: 15px;
+            font-size: 24px;
+        }
+
+        .notification-text h4 {
+            margin: 0 0 3px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #18191d;
+        }
+
+        .notification-text p {
+            margin: 0;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .notification-progress {
+            height: 4px;
+            background: #C48989;
+            width: 100%;
+            animation: progress 4s linear forwards;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes progress {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+
+        .notification-success { border-left-color: #28a745; }
+        .notification-success .notification-icon { color: #28a745; }
+        .notification-success .notification-progress { background: #28a745; }
+
+        .notification-error { border-left-color: #dc3545; }
+        .notification-error .notification-icon { color: #dc3545; }
+        .notification-error .notification-progress { background: #dc3545; }
+
+        .notification-info { border-left-color: #17a2b8; }
+        .notification-info .notification-icon { color: #17a2b8; }
+        .notification-info .notification-progress { background: #17a2b8; }
     </style>
+
+    <!-- Custom Notification UI -->
+    <div id="custom-notification" class="notification-container" style="display: none;">
+        <div class="notification-content">
+            <div class="notification-icon">
+                <i id="notification-icon-class" class="fa-solid fa-check-circle"></i>
+            </div>
+            <div class="notification-text">
+                <h4 id="notification-title">Berhasil!</h4>
+                <p id="notification-message">Pesan notifikasi di sini.</p>
+            </div>
+        </div>
+        <div class="notification-progress"></div>
+    </div>
 
     <div class="profile-wrapper">
         <div class="container">
@@ -263,8 +345,22 @@
                                     <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}" placeholder="08123456789">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Alamat</label>
-                                    <input type="text" name="address" class="form-control" value="{{ old('address', $user->address) }}" placeholder="Subang">
+                                    <label class="form-label">Alamat Lengkap</label>
+                                    <div class="input-group">
+                                        <input type="text" name="address" id="address-input-edit" class="form-control address-sync" value="{{ old('address', $user->address) }}" placeholder="Contoh: Jl. D.I Panjaitan No. 65, Subang">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggle-map-edit" title="Pilih dari Peta">
+                                            <i class="fa-solid fa-map-location-dot"></i>
+                                        </button>
+                                    </div>
+                                    <div id="map-wrapper-edit" style="display: none; margin-top: 10px;">
+                                        <p class="small text-muted mt-2 mb-2"><i class="fa-solid fa-map-marker-alt me-1"></i> Geser peta untuk membidik lokasi tepat di bawah pin</p>
+                                        <div class="position-relative">
+                                            <div id="map-picker-edit" class="map-container-sync" style="height: 250px; width: 100%; border-radius: 12px; border: 1px solid #ddd; z-index: 1;"></div>
+                                            <button type="button" class="btn-current-location" data-target="map-picker-edit" style="position: absolute; bottom: 15px; right: 15px; z-index: 1000; background: white; border: none; width: 35px; height: 35px; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; color: #C48989; cursor: pointer;">
+                                                <i class="fa-solid fa-location-crosshairs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-md-12 mb-4 mt-3">
                                     <div class="p-3 bg-light rounded-3">
@@ -298,46 +394,44 @@
                                 <table class="order-history-table">
                                     <thead>
                                         <tr>
-                                            <th>ID</th>
                                             <th>Layanan</th>
                                             <th>Tanggal</th>
                                             <th>Status</th>
-                                            <th>Aksi</th>
+                                            <th class="text-center">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         @foreach($transaksis as $t)
                                             <tr>
-                                                <td><span class="text-muted small">#{{ str_pad($t->id, 3, '0', STR_PAD_LEFT) }}</span></td>
-                                                <td><span class="fw-bold">{{ $t->layanan->nama }}</span></td>
+                                             <td><span class="fw-bold text-dark">{{ $t->layanan->nama }}</span></td>
                                                 <td>{{ \Carbon\Carbon::parse($t->tanggal)->translatedFormat('d M Y') }}</td>
                                                 <td>
                                                     <span class="status-badge status-{{ $t->status }}">
                                                         {{ $t->status == 'pending' ? 'Menunggu' : ($t->status == 'dikerjakan' ? 'Diproses' : 'Selesai') }}
                                                     </span>
                                                 </td>
-                                                 <td>
-                                                    <a href="{{ route('pemesanan.pembayaran', $t->id) }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 20px; font-size: 11px;">
-                                                        Lihat Detail
-                                                    </a>
-                                                    @if($t->status == 'selesai')
-                                                        @if(!$t->testimoni)
-                                                            <button type="button" class="btn btn-sm btn-primary ms-1 btn-testimoni" 
-                                                                    data-bs-toggle="modal" 
-                                                                    data-bs-target="#modalTestimoni" 
-                                                                    data-toggle="modal" 
-                                                                    data-target="#modalTestimoni" 
-                                                                    data-id="{{ $t->id }}"
-                                                                    data-layanan="{{ $t->layanan->nama }}"
-                                                                    style="border-radius: 20px; font-size: 11px; background-color: #C48989; border-color: #C48989;">
-                                                                Berikan Testimoni
-                                                            </button>
-                                                        @else
-                                                            <span class="badge bg-light text-dark ms-1" style="border-radius: 20px; font-size: 10px; border: 1px solid #ddd;">
-                                                                <i class="fa-solid fa-star text-warning me-1"></i> Sudah Dinilai
-                                                            </span>
+                                                 <td class="text-center">
+                                                    <div class="d-flex justify-content-center gap-2">
+                                                        <a href="{{ route('pemesanan.pembayaran', $t->id) }}" class="btn btn-sm btn-outline-secondary px-3" style="border-radius: 20px; font-size: 11px;">
+                                                            <i class="fa-solid fa-eye me-1"></i> Detail
+                                                        </a>
+                                                        @if($t->status == 'selesai')
+                                                            @if(!$t->testimoni)
+                                                                <button type="button" class="btn btn-sm btn-primary btn-testimoni px-3" 
+                                                                        data-bs-toggle="modal" 
+                                                                        data-bs-target="#modalTestimoni" 
+                                                                        data-id="{{ $t->id }}"
+                                                                        data-layanan="{{ $t->layanan->nama }}"
+                                                                        style="border-radius: 20px; font-size: 11px; background-color: #C48989; border-color: #C48989;">
+                                                                    <i class="fa-solid fa-star me-1"></i> Nilai
+                                                                </button>
+                                                            @else
+                                                                <span class="badge bg-light text-dark d-flex align-items-center px-2" style="border-radius: 20px; font-size: 10px; border: 1px solid #ddd;">
+                                                                    <i class="fa-solid fa-check-circle text-success me-1"></i> Selesai
+                                                                </span>
+                                                            @endif
                                                         @endif
-                                                    @endif
+                                                    </div>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -356,23 +450,65 @@
                     <!-- Alamat Saya Section -->
                     <div id="section-address" class="profile-content-card" style="display: none;">
                         <h3 class="section-title">Alamat Saya</h3>
-                        <div class="address-card">
+                        
+                        <!-- Address Display Card -->
+                        <div id="address-display" class="address-card" style="{{ !$user->address ? 'display: none;' : '' }}">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <h6 class="fw-bold mb-0">Alamat Utama</h6>
                                 <span class="badge bg-success small">Default</span>
                             </div>
                             <p class="text-muted small mb-3">
                                 <i class="fa-solid fa-location-dot me-2"></i>
-                                {{ $user->address ?? 'Alamat belum diatur' }}
+                                <span id="current-address-text">{{ $user->address ?? 'Alamat belum diatur' }}</span>
                             </p>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;" onclick="switchTab('edit')">
+                                <button class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;" onclick="toggleAddressEdit(true)">
                                     <i class="fa-solid fa-edit me-1"></i> Edit Alamat
                                 </button>
-                                <button class="btn btn-sm btn-outline-primary" style="border-radius: 8px; color: #C48989; border-color: #C48989;">
-                                    <i class="fa-solid fa-plus me-1"></i> Tambah Alamat
-                                </button>
                             </div>
+                        </div>
+
+                        <!-- No Address State -->
+                        <div id="address-empty" class="text-center py-4" style="{{ $user->address ? 'display: none;' : '' }}">
+                            <i class="fa-solid fa-map-marked-alt fs-1 text-muted mb-3 d-block"></i>
+                            <p class="text-muted">Anda belum mengatur alamat pengiriman/layanan.</p>
+                            <button class="btn btn-save btn-sm" onclick="toggleAddressEdit(true)">
+                                <i class="fa-solid fa-plus me-1"></i> Tambah Alamat Sekarang
+                            </button>
+                        </div>
+
+                        <!-- Address Edit Form -->
+                        <div id="address-form-wrapper" style="display: none;">
+                            <form action="{{ route('profile.update') }}" method="POST">
+                                @csrf
+                                @method('PUT')
+                                <!-- Hidden inputs for profile data to satisfy validation if needed, or update controller -->
+                                <input type="hidden" name="name" value="{{ $user->name }}">
+                                <input type="hidden" name="email" value="{{ $user->email }}">
+                                <input type="hidden" name="phone" value="{{ $user->phone }}">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Lokasi Lengkap</label>
+                                    <input type="text" name="address" id="address-input-tab" class="form-control address-sync" value="{{ old('address', $user->address) }}" placeholder="Contoh: Jl. D.I Panjaitan No. 65, Subang">
+                                    <p class="small text-muted mt-2 mb-3"><i class="fa-solid fa-info-circle me-1"></i> Geser pin pada peta untuk menyesuaikan lokasi Anda secara akurat.</p>
+                                    
+                                    <div class="position-relative">
+                                        <div id="map-picker-tab" class="map-container-sync" style="height: 350px; width: 100%; border-radius: 15px; border: 1px solid #eee; margin-bottom: 20px; z-index: 1;"></div>
+                                        <button type="button" class="btn-current-location" data-target="map-picker-tab" style="position: absolute; bottom: 40px; right: 20px; z-index: 1000; background: white; border: none; width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; color: #C48989; cursor: pointer; transition: all 0.2s ease;">
+                                            <i class="fa-solid fa-location-crosshairs fs-5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-save px-4">
+                                        <i class="fa-solid fa-save me-2"></i> Simpan Alamat
+                                    </button>
+                                    <button type="button" class="btn btn-light px-4" onclick="toggleAddressEdit(false)" style="border-radius: 10px;">
+                                        Batal
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -432,6 +568,15 @@
             const targetSection = document.getElementById('section-' + tab);
             if (targetSection) {
                 targetSection.style.display = 'block';
+                
+                // Special handling for map when tab is shown
+                if (tab === 'address' || tab === 'edit') {
+                    setTimeout(() => {
+                        if (window.leafletMaps) {
+                            window.leafletMaps.forEach(m => m.invalidateSize());
+                        }
+                    }, 100);
+                }
             }
             
             // Update active link
@@ -442,6 +587,73 @@
                 }
             });
         }
+
+        function showNotification(title, message, type = 'success') {
+            const notify = document.getElementById('custom-notification');
+            const notifyTitle = document.getElementById('notification-title');
+            const notifyMsg = document.getElementById('notification-message');
+            const notifyIcon = document.getElementById('notification-icon-class');
+            
+            notify.className = 'notification-container notification-' + type;
+            notifyTitle.textContent = title;
+            notifyMsg.textContent = message;
+            
+            if(type === 'success') notifyIcon.className = 'fa-solid fa-circle-check';
+            if(type === 'info') notifyIcon.className = 'fa-solid fa-circle-info';
+            if(type === 'error') notifyIcon.className = 'fa-solid fa-circle-exclamation';
+            
+            notify.style.display = 'block';
+            
+            setTimeout(() => {
+                notify.style.display = 'none';
+            }, 4000);
+        }
+
+        function toggleAddressEdit(show) {
+            const display = document.getElementById('address-display');
+            const empty = document.getElementById('address-empty');
+            const form = document.getElementById('address-form-wrapper');
+            const hasAddress = {{ $user->address ? 'true' : 'false' }};
+
+            if (show) {
+                if (display) display.style.display = 'none';
+                if (empty) empty.style.display = 'none';
+                if (form) {
+                    form.style.display = 'block';
+                    // Re-invalidate map size when form is shown
+                    setTimeout(() => {
+                        if (window.leafletMaps) {
+                            window.leafletMaps.forEach(m => m.invalidateSize());
+                        }
+                    }, 100);
+                }
+            } else {
+                if (hasAddress) {
+                    if (display) display.style.display = 'block';
+                    if (empty) empty.style.display = 'none';
+                } else {
+                    if (display) display.style.display = 'none';
+                    if (empty) empty.style.display = 'block';
+                }
+                if (form) form.style.display = 'none';
+            }
+        }
+
+        document.getElementById('toggle-map-edit')?.addEventListener('click', function() {
+            const wrapper = document.getElementById('map-wrapper-edit');
+            const isHidden = wrapper.style.display === 'none';
+            wrapper.style.display = isHidden ? 'block' : 'none';
+            this.classList.toggle('btn-primary', isHidden);
+            this.classList.toggle('text-white', isHidden);
+            
+            if (isHidden) {
+                setTimeout(() => {
+                    if (window.leafletMaps) {
+                        window.leafletMaps.forEach(m => m.invalidateSize());
+                    }
+                }, 100);
+            }
+        });
 
         document.addEventListener('DOMContentLoaded', function() {
             // Sidebar tab links
@@ -528,6 +740,142 @@
                     s.classList.remove('text-muted');
                     s.classList.add('text-warning');
                 });
+            }
+        });
+    </script>
+    <!-- Leaflet Map Picker (Free, No API Key) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const mapContainers = document.querySelectorAll('.map-container-sync');
+            window.leafletMaps = [];
+
+            mapContainers.forEach(container => {
+                const containerId = container.id;
+                const inputId = containerId.replace('map-picker-', 'address-input-');
+                const addressInput = document.getElementById(inputId);
+                
+                // Default location: Subang, Indonesia
+                let initialLat = -6.560198;
+                let initialLng = 107.761402;
+
+                // Initialize Map
+                const map = L.map(containerId).setView([initialLat, initialLng], 15);
+                window.leafletMaps.push(map);
+
+                // Add OpenStreetMap Tiles
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Add Draggable Marker
+                const marker = L.marker([initialLat, initialLng], {
+                    draggable: true,
+                    autoPan: true
+                }).addTo(map);
+                map._lastMarker = marker; // Store for global access
+
+                // Function to get address from coordinates (Reverse Geocoding)
+                async function updateAddress(lat, lng) {
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                        const data = await response.json();
+                        if (data && data.display_name) {
+                            addressInput.value = data.display_name;
+                        }
+                    } catch (error) {
+                        console.error('Error fetching address:', error);
+                    }
+                }
+
+                // Update on marker drag end
+                marker.on('dragend', function(e) {
+                    const position = marker.getLatLng();
+                    updateAddress(position.lat, position.lng);
+                });
+
+                // Update marker position on map click
+                map.on('click', function(e) {
+                    marker.setLatLng(e.latlng);
+                    updateAddress(e.latlng.lat, e.latlng.lng());
+                });
+
+                // Pin follows map center when map is dragged
+                map.on('move', function() {
+                    marker.setLatLng(map.getCenter());
+                });
+
+                // Update address when map drag ends
+                map.on('moveend', function() {
+                    const center = map.getCenter();
+                    updateAddress(center.lat, center.lng);
+                });
+
+                // Try to use current location
+                if (navigator.geolocation && !addressInput.value) {
+                    getUserLocation(map, marker, addressInput);
+                }
+            });
+
+            // Handle current location buttons
+            document.querySelectorAll('.btn-current-location').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    const mapIdx = Array.from(mapContainers).findIndex(c => c.id === targetId);
+                    if (mapIdx !== -1) {
+                        const map = window.leafletMaps[mapIdx];
+                        const marker = map._lastMarker; // We'll need to store this
+                        const inputId = targetId.replace('map-picker-', 'address-input-');
+                        const input = document.getElementById(inputId);
+                        
+                        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin fs-5"></i>';
+                        getUserLocation(map, marker, input, () => {
+                            btn.innerHTML = '<i class="fa-solid fa-location-crosshairs fs-5"></i>';
+                        });
+                    }
+                });
+            });
+
+            function getUserLocation(map, marker, input, callback) {
+                if (navigator.geolocation) {
+                    const options = {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    };
+
+                    navigator.geolocation.getCurrentPosition((position) => {
+                        const pos = [position.coords.latitude, position.coords.longitude];
+                        map.setView(pos, 17);
+                        if (marker) marker.setLatLng(pos);
+                        
+                        // Function to get address from coordinates (Reverse Geocoding)
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos[0]}&lon=${pos[1]}&zoom=18&addressdetails=1`)
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data && data.display_name) {
+                                    input.value = data.display_name;
+                                }
+                                if (callback) callback();
+                            })
+                            .catch(err => {
+                                console.error('Geocoding error:', err);
+                                if (callback) callback();
+                            });
+                    }, (error) => {
+                        console.error('Geolocation error:', error);
+                        let msg = "Gagal mendapatkan lokasi.";
+                        if (error.code === 1) msg = "Izin lokasi ditolak. Harap aktifkan izin lokasi di browser Anda.";
+                        else if (error.code === 3) msg = "Waktu permintaan habis. Coba lagi.";
+                        
+                        showNotification("Peringatan", msg, "error");
+                        if (callback) callback();
+                    }, options);
+                } else {
+                    showNotification("Info", "Browser Anda tidak mendukung geolokasi.", "info");
+                    if (callback) callback();
+                }
             }
         });
     </script>

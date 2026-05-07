@@ -44,5 +44,23 @@
       </div>
     </section>
     <!-- End Service Section -->
+
+    <!-- Call to Action Section -->
+    <section class="cs_cta cs_style_1 cs_bg_filed cs_pt_80 cs_pb_80" style="background-color: #f8f9fa;">
+      <div class="container">
+        <div class="row justify-content-center">
+          <div class="col-xl-8 col-lg-10 text-center">
+            <h2 class="cs_fs_40 cs_mb_30">Siap untuk Merasakan Relaksasi Terbaik?</h2>
+            <p class="cs_fs_18 cs_mb_40 text-secondary">Pesan layanan kami sekarang dan nikmati pengalaman pijat profesional langsung di lokasi pilihan Anda.</p>
+            <div class="cs_cta_btn_wrapper d-flex justify-content-center gap-3">
+              <a href="{{ route('pemesanan') }}" class="cs_btn cs_style_1 cs_fs_18 cs_rounded_10 cs_pl_40 cs_pr_40 cs_pt_15 cs_pb_15 overflow-hidden position-relative border-0 shadow-lg">
+                <span>Pesan Sekarang</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End Call to Action Section -->
    
     @endsection
