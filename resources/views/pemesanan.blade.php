@@ -23,6 +23,13 @@
               <form action="{{ route('pemesanan.submit') }}" method="POST">
                 @csrf
 
+                <div class="alert alert-info mb-4" style="background: rgba(24, 25, 29, 0.05); color: #18191d; padding: 15px; border-radius: 8px; border: 1px solid rgba(24, 25, 29, 0.1); display: flex; align-items: center;">
+                    <i class="fa-solid fa-clock me-3" style="font-size: 1.2rem; color: #C48989;"></i>
+                    <div>
+                        <strong>Jam Layanan:</strong> 09.00 - 23.00 WIB
+                    </div>
+                </div>
+
                 @if($errors->any())
                   <div class="alert alert-danger mb-4" style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border: 1px solid #f5c6cb;">
                     <ul class="mb-0">
@@ -44,7 +51,8 @@
                   <label class="pemesanan-label">Nama Lengkap</label>
                   <input type="text" name="nama" required
                          class="pemesanan-input"
-                         placeholder="Masukkan nama lengkap">
+                         placeholder="Masukkan nama lengkap"
+                         value="{{ auth()->user()->name ?? '' }}">
                 </div>
 
                 <!-- Jenis Kelamin -->
@@ -63,7 +71,8 @@
                   <label class="pemesanan-label">No. Telepon</label>
                   <input type="tel" name="telepon" required
                          class="pemesanan-input"
-                         placeholder="Masukkan nomor telepon">
+                         placeholder="Masukkan nomor telepon"
+                         value="{{ auth()->user()->phone ?? '' }}">
                 </div>
 
                 <!-- Layanan -->
@@ -74,7 +83,12 @@
                     <option value="">-- Pilih Layanan --</option>
                     @isset($layanans)
                       @foreach($layanans as $layanan)
-                        <option value="{{ $layanan->id }}" data-harga="{{ $layanan->harga }}" data-nama="{{ $layanan->nama }}">{{ $layanan->nama }} - Rp {{ number_format($layanan->harga, 0, ',', '.') }}</option>
+                        <option value="{{ $layanan->id }}" 
+                                data-harga="{{ $layanan->harga }}" 
+                                data-nama="{{ $layanan->nama }}"
+                                {{ request('layanan_id') == $layanan->id ? 'selected' : '' }}>
+                          {{ $layanan->nama }} - Rp {{ number_format($layanan->harga, 0, ',', '.') }}
+                        </option>
                       @endforeach
                     @endisset
                   </select>
@@ -97,10 +111,52 @@
 
                 <!-- Alamat (Dropdown jika pilih di rumah) -->
                 <div id="alamat_section" class="pemesanan-form-group pemesanan-hidden">
-                  <label class="pemesanan-label">Alamat Lengkap</label>
-                  <textarea name="alamat" rows="3"
-                            class="pemesanan-textarea"
-                            placeholder="Masukkan alamat lengkap untuk home service"></textarea>
+                  <label class="pemesanan-label mb-3">Pilih Alamat Pengantaran</label>
+                  
+                  <div class="row g-3 mb-3">
+                    <!-- Opsi Alamat Utama -->
+                    <div class="col-md-6">
+                      <div class="address-option-card p-3 border rounded-3 h-100 position-relative cursor-pointer" id="card-alamat-utama" onclick="selectAddress('utama')" style="border: 2px solid #E6B6B5; background-color: rgba(196, 137, 137, 0.05); cursor: pointer; transition: all 0.3s ease;">
+                        <div class="d-flex align-items-center mb-2">
+                          <input type="radio" name="address_type" value="utama" id="radio-alamat-utama" checked class="me-2" style="accent-color: #C48989;">
+                          <h6 class="mb-0 fw-bold small">Alamat Utama</h6>
+                        </div>
+                        <p class="text-muted small mb-0" id="text-alamat-utama">{{ auth()->user()->address ?? 'Alamat belum diatur di profil' }}</p>
+                      </div>
+                    </div>
+                    
+                    <!-- Opsi Alamat Lain -->
+                    <div class="col-md-6">
+                      <div class="address-option-card p-3 border rounded-3 h-100 cursor-pointer" id="card-alamat-lain" onclick="selectAddress('lain')" style="border: 1px solid #ddd; cursor: pointer; transition: all 0.3s ease;">
+                        <div class="d-flex align-items-center mb-2">
+                          <input type="radio" name="address_type" value="lain" id="radio-alamat-lain" class="me-2" style="accent-color: #C48989;">
+                          <h6 class="mb-0 fw-bold small">Alamat Lain / Baru</h6>
+                        </div>
+                        <p class="text-muted small mb-0">Gunakan alamat berbeda atau pilih dari peta</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Container Input Alamat (Hidden jika pilih Utama dan alamat ada) -->
+                  <div id="manual_address_container" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <label class="small fw-bold text-dark mb-0">Detail Alamat Baru</label>
+                      <button type="button" id="btn-pick-map" class="btn btn-sm btn-outline-accent" style="font-size: 11px; border-radius: 8px; padding: 2px 8px;">
+                          <i class="fa-solid fa-map-marker-alt me-1"></i> Pilih di Peta
+                      </button>
+                    </div>
+                    
+                    <div id="map-container" class="mb-3 d-none position-relative" style="height: 250px; border-radius: 12px; border: 2px solid #E6B6B5; overflow: hidden;">
+                      <div id="map" style="height: 100%; width: 100%; z-index: 1;"></div>
+                      <div class="center-pin" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -100%); z-index: 1000; pointer-events: none;">
+                          <img src="https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png" alt="pin" style="filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));">
+                      </div>
+                    </div>
+
+                    <textarea name="alamat" id="alamat_textarea" rows="3"
+                              class="pemesanan-textarea"
+                              placeholder="Masukkan alamat lengkap atau pilih dari peta">{{ auth()->user()->address ?? '' }}</textarea>
+                  </div>
                 </div>
 
                 <!-- Tanggal -->
@@ -115,6 +171,7 @@
                 <div class="pemesanan-form-group">
                   <label class="pemesanan-label">Jam yang Diinginkan</label>
                   <input type="time" name="jam" id="jam_input" required
+                         min="09:00" max="23:00"
                          class="pemesanan-input" onchange="updateSummary(); validateTime()">
                 </div>
 
@@ -183,10 +240,43 @@
         if (lokasiRumah.checked) {
           alamatSection.classList.remove('pemesanan-hidden');
           alamatSection.classList.add('pemesanan-visible');
+          // Initialize logic for address selection
+          selectAddress('utama');
         } else {
           alamatSection.classList.remove('pemesanan-visible');
           alamatSection.classList.add('pemesanan-hidden');
         }
+      }
+
+      function selectAddress(type) {
+        const cardUtama = document.getElementById('card-alamat-utama');
+        const cardLain = document.getElementById('card-alamat-lain');
+        const radioUtama = document.getElementById('radio-alamat-utama');
+        const radioLain = document.getElementById('radio-alamat-lain');
+        const manualContainer = document.getElementById('manual_address_container');
+        const alamatTextarea = document.getElementById('alamat_textarea');
+        const profileAddress = "{{ auth()->user()->address ?? '' }}";
+
+        if (type === 'utama') {
+          radioUtama.checked = true;
+          cardUtama.style.border = '2px solid #E6B6B5';
+          cardUtama.style.backgroundColor = 'rgba(196, 137, 137, 0.05)';
+          cardLain.style.border = '1px solid #ddd';
+          cardLain.style.backgroundColor = 'transparent';
+          manualContainer.classList.add('d-none');
+          alamatTextarea.value = profileAddress;
+        } else {
+          radioLain.checked = true;
+          cardLain.style.border = '2px solid #E6B6B5';
+          cardLain.style.backgroundColor = 'rgba(196, 137, 137, 0.05)';
+          cardUtama.style.border = '1px solid #ddd';
+          cardUtama.style.backgroundColor = 'transparent';
+          manualContainer.classList.remove('d-none');
+          // Don't clear if it was already filled by map or something, 
+          // but if it's currently exactly the profile address, maybe clear it for new input?
+          // Actually better to let user edit it.
+        }
+        updateSummary();
       }
 
       function updateSummary() {
@@ -267,28 +357,35 @@
         const todayStr = `${year}-${month}-${day}`;
         const currentTimeStr = now.toTimeString().split(' ')[0].substring(0, 5); // HH:mm
 
-        // Set min tanggal secara dinamis jika belum ada atau berubah hari
+        // Set min tanggal secara dinamis
         tanggalInput.setAttribute('min', todayStr);
 
         if (!tanggalInput.value) return;
 
         const selectedDate = tanggalInput.value;
+        
+        // Batasan Jam Operasional 09:00 - 23:00
+        let minTime = "09:00";
+        let maxTime = "23:00";
 
         // Jika user memilih hari ini
         if (selectedDate === todayStr) {
-          jamInput.setAttribute('min', currentTimeStr);
-          
-          // Jika jam yang sudah dipilih sebelumnya ternyata lebih kecil dari jam sekarang
-          if (jamInput.value && jamInput.value < currentTimeStr) {
-            jamInput.value = '';
+          // Jika jam sekarang sudah lewat dari jam buka, gunakan jam sekarang sebagai min
+          if (currentTimeStr > minTime) {
+              minTime = currentTimeStr;
           }
-        } else if (selectedDate < todayStr) {
-          // Jika user entah bagaimana memilih tanggal kemarin (misal copy-paste)
-          tanggalInput.value = todayStr;
-          jamInput.setAttribute('min', currentTimeStr);
-        } else {
-          // Jika memilih hari esok atau nanti, hapus batasan jam minimal
-          jamInput.removeAttribute('min');
+        }
+
+        jamInput.setAttribute('min', minTime);
+        jamInput.setAttribute('max', maxTime);
+
+        // Koreksi otomatis jika jam yang dipilih di luar jangkauan (tanpa alert)
+        if (jamInput.value) {
+            if (jamInput.value < minTime) {
+                jamInput.value = minTime;
+            } else if (jamInput.value > maxTime) {
+                jamInput.value = maxTime;
+            }
         }
       }
 
@@ -299,6 +396,65 @@
         
         // Interval pengecekan setiap 1 menit untuk update min-time jika user standby lama di halaman
         setInterval(validateTime, 60000);
+
+        // Map Picker Logic
+        let map;
+        const btnPickMap = document.getElementById('btn-pick-map');
+        const mapContainer = document.getElementById('map-container');
+        const alamatTextarea = document.getElementById('alamat_textarea');
+
+        btnPickMap.addEventListener('click', function() {
+            mapContainer.classList.toggle('d-none');
+            
+            if (!map && !mapContainer.classList.contains('d-none')) {
+                // Initialize map (Default to Subang/Java area)
+                map = L.map('map').setView([-6.5715, 107.7587], 15);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                // Try to get user location
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        map.setView([lat, lng], 16);
+                        reverseGeocode(lat, lng);
+                    });
+                }
+
+                // Initial Geocode for default center
+                reverseGeocode(-6.5715, 107.7587);
+
+                // Update location whenever map finishes moving
+                map.on('moveend', function() {
+                    const center = map.getCenter();
+                    reverseGeocode(center.lat, center.lng);
+                });
+
+            } else if (map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 100);
+            }
+        });
+
+        function reverseGeocode(lat, lng) {
+            alamatTextarea.placeholder = "Mencari alamat...";
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.display_name) {
+                        alamatTextarea.value = data.display_name;
+                        updateSummary();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alamatTextarea.placeholder = "Masukkan alamat lengkap untuk home service";
+                });
+        }
       });
     </script>
 
