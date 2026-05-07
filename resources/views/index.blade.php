@@ -34,13 +34,15 @@
 
   <div class="cs_swiper_parallax_slider_wrap">
 
-    <div class="cs_parallax_slider">
+    <div class="cs_parallax_slider loading">
 
       <div class="swiper-wrapper">
 
         <div class="swiper-slide">
+
           <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
-            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #18191d 0%, #2c2d31 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+            <figure class="cs_swiper_parallax_bg" style="background-color: #24262eff; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">
@@ -74,8 +76,10 @@
         </div>
 
         <div class="swiper-slide">
+
           <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
-            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #1c1d22 0%, #3a2a2a 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+            <figure class="cs_swiper_parallax_bg" style="background-color: #24262eff; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">
@@ -109,8 +113,10 @@
         </div>
 
         <div class="swiper-slide">
+
           <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
-            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #2c2d31 0%, #18191d 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+            <figure class="cs_swiper_parallax_bg" style="background-color: #24262eff; width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
+
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">
@@ -165,7 +171,7 @@
 
               <stop offset="0" stop-color="#D9D9D9" stop-opacity="0" />
 
-              <stop offset="1" stop-color="#E9A132" />
+              <stop offset="1" stop-color="#C48989" />
 
             </linearGradient>
 
@@ -187,7 +193,7 @@
 
               <stop offset="0.0457759" stop-color="#18191D" stop-opacity="0" />
 
-              <stop offset="0.514455" stop-color="#FEC63F" stop-opacity="0.35" />
+              <stop offset="0.514455" stop-color="#C48989" stop-opacity="0.35" />
 
             </linearGradient>
 
