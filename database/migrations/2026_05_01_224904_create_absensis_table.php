@@ -14,9 +14,12 @@ return new class extends Migration
         Schema::create('absensis', function (Blueprint $table) {
             $table->id();
             $table->foreignId('karyawan_id')->constrained('karyawans')->onDelete('cascade');
+            $table->foreignId('layanan_id')->nullable()->constrained('layanans')->onDelete('cascade');
             $table->date('tanggal');
             $table->enum('status', ['hadir', 'sakit', 'izin', 'alpa'])->default('hadir');
             $table->integer('lembur_jam')->default(0);
+            $table->text('keterangan')->nullable();
+            $table->integer('jumlah_paket')->default(0);
             $table->timestamps();
         });
     }

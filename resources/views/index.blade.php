@@ -34,22 +34,13 @@
 
   <div class="cs_swiper_parallax_slider_wrap">
 
-    <div class="cs_parallax_slider loading">
+    <div class="cs_parallax_slider">
 
       <div class="swiper-wrapper">
 
         <div class="swiper-slide">
-
-          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center background-filled position-relative overflow-hidden">
-
-            <figure class="cs_swiper_parallax_bg" data-src="{{ asset('assets/img/hero_slider_1.jpeg') }}">
-
-              <img src="{{ asset('assets/img/hero_slider_1.jpeg') }}" alt="Slider" class="cs_entity_img">
-
-              <div class="bg-primary opacity-75 position-absolute w-100 h-100 start-0 top-0"></div>
-
-            </figure>
-
+          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
+            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #18191d 0%, #2c2d31 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">
@@ -83,17 +74,8 @@
         </div>
 
         <div class="swiper-slide">
-
-          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center background-filled position-relative overflow-hidden">
-
-            <figure class="cs_swiper_parallax_bg" data-src="{{ asset('assets/img/hero_slider_2.jpeg') }}">
-
-              <img src="{{ asset('assets/img/hero_slider_2.jpeg') }}" alt="Slider" class="cs_entity_img">
-
-              <div class="bg-primary opacity-75 position-absolute w-100 h-100 start-0 top-0"></div>
-
-            </figure>
-
+          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
+            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #1c1d22 0%, #3a2a2a 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">
@@ -127,17 +109,8 @@
         </div>
 
         <div class="swiper-slide">
-
-          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center background-filled position-relative overflow-hidden">
-
-            <figure class="cs_swiper_parallax_bg" data-src="{{ asset('assets/img/hero_slider_3.jpeg') }}">
-
-              <img src="{{ asset('assets/img/hero_slider_3.jpeg') }}" alt="Slider" class="cs_entity_img">
-
-              <div class="bg-primary opacity-75 position-absolute w-100 h-100 start-0 top-0"></div>
-
-            </figure>
-
+          <div class="cs_hero cs_style_1 d-flex align-items-center justify-content-center position-relative overflow-hidden">
+            <figure class="cs_swiper_parallax_bg" style="background: linear-gradient(135deg, #2c2d31 0%, #18191d 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0;"></figure>
             <div class="container">
 
               <div class="cs_hero_text position-relative cs_zindex_5 d-inline-block">

@@ -16,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'activity_log' => \App\Http\Middleware\ActivityLogMiddleware::class,
+        ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\ActivityLogMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

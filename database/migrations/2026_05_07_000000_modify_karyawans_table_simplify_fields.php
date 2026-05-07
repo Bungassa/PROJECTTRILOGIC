@@ -30,7 +30,7 @@ return new class extends Migration
             }
 
             if (!Schema::hasColumn('karyawans', 'jenis_kelamin')) {
-                $table->string('jenis_kelamin')->after('umur');
+                $table->char('jenis_kelamin', 1)->after('umur');
             }
         });
     }
@@ -55,7 +55,7 @@ return new class extends Migration
             }
 
             if (!Schema::hasColumn('karyawans', 'tanggal')) {
-                $table->date('tanggal')->after('gaji_pokok');
+                $table->date('tanggal')->nullable()->after('gaji_pokok');
             }
 
             if (!Schema::hasColumn('karyawans', 'terapi_yang_dilakukan')) {

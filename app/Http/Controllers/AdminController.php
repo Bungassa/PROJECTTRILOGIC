@@ -36,7 +36,14 @@ class AdminController extends Controller
 
     public function aktivitas()
     {
-        return view('admin.pages.aktivitas.index', ['title' => 'Log Aktivitas']);
+        $logs = \App\Models\ActivityLog::with('user')
+            ->latest()
+            ->paginate(50);
+
+        return view('admin.pages.aktivitas.index', [
+            'title' => 'Log Aktivitas',
+            'logs' => $logs
+        ]);
     }
 
     public function laporan(Request $request)

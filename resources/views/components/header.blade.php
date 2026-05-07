@@ -28,17 +28,16 @@
             <div class="cs_main_header_right">
               <div class="cs_toolbox">
                 @auth
-                  <div class="d-flex align-items-center gap-3">
-                    <a href="{{ route('profile') }}" class="text-white d-flex align-items-center gap-2 text-decoration-none">
-                        <i class="fa-solid fa-user-circle fs-5"></i>
-                        <span class="cs_fs_14">{{ auth()->user()->name }}</span>
-                    </a>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                        @csrf
-                        <button type="submit" class="cs_btn cs_style_1 cs_fs_14 cs_rounded_5 cs_pl_20 cs_pr_20 cs_pt_8 cs_pb_8 overflow-hidden border-0">
-                        <span>Keluar</span>
-                        </button>
-                    </form>
+                  <div class="cs_header_account">
+                    <button class="cs_profile_trigger d-flex align-items-center gap-2 border-0 bg-transparent text-white p-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#profileSidebar" aria-controls="profileSidebar">
+                        <div class="cs_profile_avatar">
+                            <i class="fa-solid fa-circle-user fs-3"></i>
+                        </div>
+                        <div class="cs_profile_info d-none d-md-block text-start">
+                            <span class="d-block cs_fs_14 fw-semibold">{{ auth()->user()->name }}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down cs_fs_10 ms-1 opacity-50"></i>
+                    </button>
                   </div>
                 @else
                   <a href="{{ url('login') }}" class="cs_btn cs_style_1 cs_fs_14 cs_rounded_5 cs_pl_20 cs_pr_20 cs_pt_8 cs_pb_8 overflow-hidden">
@@ -72,6 +71,68 @@
       </div>
     </header>
     <!-- End Header Section -->
+
+    @auth
+    <!-- Profile Sidebar Offcanvas -->
+    <div class="offcanvas offcanvas-end border-0" tabindex="-1" id="profileSidebar" aria-labelledby="profileSidebarLabel" style="width: 320px; box-shadow: -10px 0 30px rgba(0,0,0,0.1);">
+      <div class="offcanvas-header p-4 border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="profileSidebarLabel">Profil Saya</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <!-- User Header Info -->
+        <div class="p-4 text-center bg-light mb-2">
+            <div class="mb-3 d-inline-block p-1 bg-white rounded-circle shadow-sm">
+                <div class="bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: rgba(196, 137, 137, 0.1);">
+                    <i class="fa-solid fa-user text-accent fs-1" style="color: #C48989;"></i>
+                </div>
+            </div>
+            <h5 class="fw-bold mb-1 text-dark">{{ auth()->user()->name }}</h5>
+            <p class="text-muted small mb-0">{{ auth()->user()->email }}</p>
+        </div>
+
+        <!-- Navigation Links -->
+        <div class="p-3">
+            <div class="list-group list-group-flush border-0">
+                <a href="{{ route('profile') }}" class="list-group-item list-group-item-action border-0 rounded-3 mb-1 p-3 d-flex align-items-center gap-3">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height: 35px;">
+                        <i class="fa-solid fa-user-circle text-dark"></i>
+                    </div>
+                    <div>
+                        <span class="d-block fw-semibold text-dark">Lihat Detail Profil</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="position-absolute bottom-0 w-100 p-4 border-top bg-white">
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="btn w-100 py-3 d-flex align-items-center justify-content-center gap-2" style="background-color: #f8d7da; color: #dc3545; border: none; border-radius: 12px; font-weight: 700;">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Keluar Akun
+                </button>
+            </form>
+        </div>
+      </div>
+    </div>
+    @endauth
+
+    <style>
+        .cs_profile_trigger:hover .cs_profile_avatar {
+            transform: scale(1.1);
+        }
+        .cs_profile_avatar {
+            transition: all 0.2s ease;
+        }
+        #profileSidebar .list-group-item:hover {
+            background-color: rgba(196, 137, 137, 0.05) !important;
+        }
+        #profileSidebar .list-group-item:hover i {
+            color: #C48989 !important;
+        }
+    </style>
 
     @if(!Request::is('/') && !Request::is('index'))
     <!-- Start Page Header -->
