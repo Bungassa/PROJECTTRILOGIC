@@ -30,6 +30,7 @@
                         <th class="text-left py-4 px-4 font-semibold text-gray-700">Total Harga</th>
                         <th class="text-left py-4 px-4 font-semibold text-gray-700">Status Pesanan</th>
                         <th class="text-left py-4 px-4 font-semibold text-gray-700">Pembayaran</th>
+                        <th class="text-left py-4 px-4 font-semibold text-gray-700">Aksi</th>
                         <th class="text-left py-4 px-4 font-semibold text-gray-700">Karyawan</th>
                     </tr>
                 </thead>
@@ -60,24 +61,16 @@
                             </td>
                             <td class="py-4 px-4 font-semibold text-gray-800">Rp {{ number_format($transaksi->total_harga, 0, ',', '.') }}</td>
                             <td class="py-4 px-4">
-                                <form action="{{ route('admin.transaksi.update', $transaksi->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <input type="hidden" name="karyawan_id" value="{{ $transaksi->karyawan_id }}">
-                                    <select name="status" onchange="this.form.submit()" 
-                                            class="px-3 py-1.5 rounded-full text-xs font-bold border-0 cursor-pointer focus:ring-2 focus:ring-[#AB6F6E]/50 transition-all duration-200
-                                            @if($transaksi->status === 'pending') bg-yellow-100 text-yellow-700 hover:bg-yellow-200
-                                            @elseif($transaksi->status === 'dikerjakan') bg-blue-100 text-blue-700 hover:bg-blue-200
-                                            @elseif($transaksi->status === 'selesai') bg-green-100 text-green-700 hover:bg-green-200
-                                            @endif">
-                                        <option value="pending" {{ $transaksi->status === 'pending' ? 'selected' : '' }}>Menunggu</option>
-                                        <option value="dikerjakan" {{ $transaksi->status === 'dikerjakan' ? 'selected' : '' }}>Proses</option>
-                                        <option value="selesai" {{ $transaksi->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                                    </select>
-                                </form>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                    @if($transaksi->status === 'pending') bg-yellow-100 text-yellow-700
+                                    @elseif($transaksi->status === 'dikerjakan') bg-blue-100 text-blue-700
+                                    @elseif($transaksi->status === 'selesai') bg-green-100 text-green-700
+                                    @endif">
+                                    {{ $transaksi->status == 'pending' ? 'Menunggu' : ($transaksi->status == 'dikerjakan' ? 'Proses' : 'Selesai') }}
+                                </span>
                             </td>
                             <td class="py-4 px-4">
-                                <span class="px-3 py-1.5 rounded-full text-xs font-bold
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold
                                     @if($transaksi->status_pembayaran === 'belum_bayar') bg-red-100 text-red-700
                                     @elseif($transaksi->status_pembayaran === 'lunas') bg-green-100 text-green-700
                                     @endif">
@@ -85,24 +78,32 @@
                                 </span>
                             </td>
                             <td class="py-4 px-4">
-                                <form action="{{ route('admin.transaksi.update', $transaksi->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-                                    <input type="hidden" name="status" value="{{ $transaksi->status }}">
-                                    <select name="karyawan_id" onchange="this.form.submit()" 
-                                            class="w-full px-3 py-1.5 bg-gray-50/50 border border-gray-100 text-gray-700 text-xs rounded-xl transition-all duration-200 
-                                            {{ in_array($transaksi->status, ['dikerjakan', 'selesai']) ? 'opacity-70 cursor-not-allowed bg-gray-100' : 'focus:bg-white focus:border-[#AB6F6E] focus:ring-4 focus:ring-[#AB6F6E]/10 cursor-pointer' }}"
-                                            {{ in_array($transaksi->status, ['dikerjakan', 'selesai']) ? 'disabled' : '' }}>
-                                        <option value="">Pilih Karyawan</option>
-                                        @foreach(\App\Models\Karyawan::all() as $karyawan)
-                                            <option value="{{ $karyawan->id }}"
-                                                {{ $transaksi->karyawan_id == $karyawan->id ? 'selected' : '' }}>
-                                                {{ $karyawan->nama }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </form>
+                                    <form action="{{ route('admin.transaksi.update', $transaksi->id) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+
+                                        <select name="karyawan_id" class="w-full px-2 py-1 border border-gray-200 rounded text-xs mb-1">
+                                            <option value="">Pilih Karyawan</option>
+
+                                            @foreach(\App\Models\Karyawan::all() as $karyawan)
+                                                <option value="{{ $karyawan->id }}"
+                                                    {{ $transaksi->karyawan_id == $karyawan->id ? 'selected' : '' }}>
+                                                    {{ $karyawan->nama }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+
+                                        <select name="status" onchange="this.form.submit()" class="w-full px-2 py-1 border border-gray-200 rounded text-xs">
+                                            <option value="pending" {{ $transaksi->status === 'pending' ? 'selected' : '' }}>Menunggu</option>
+                                            <option value="dikerjakan" {{ $transaksi->status === 'dikerjakan' ? 'selected' : '' }}>Proses</option>
+                                            <option value="selesai" {{ $transaksi->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                        </select>
+                                    </form>
+                                 </div>
                             </td>
+                            <td class="py-4 px-4 text-gray-600">
+    {{ $transaksi->karyawan->nama ?? '-' }}
+</td>
                         </tr>
                     @empty
                         <tr>

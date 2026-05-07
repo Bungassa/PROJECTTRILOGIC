@@ -41,11 +41,6 @@
           </div>
           @endforeach
         </div>
-        <div class="cs_service_1-info text-center cs_mt_60 d-flex justify-content-center align-items-center flex-wrap gap-3">
-          <a href="{{ route('pemesanan') }}" class="cs_btn cs_style_1 cs_fs_18 cs_rounded_10 wow zoomIn" data-wow-duration="0.8s" data-wow-delay="0.2s" style="padding: 12px 35px; display: inline-flex; align-items: center; justify-content: center; line-height: 1;">
-            <span>Pesan Sekarang</span>
-          </a>
-        </div>
       </div>
     </section>
     <!-- End Service Section -->

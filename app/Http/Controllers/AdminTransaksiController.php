@@ -22,14 +22,6 @@ class AdminTransaksiController extends Controller
                 'status' => 'required|in:pending,dikerjakan,selesai'
             ]);
 
-            // Jika status diubah menjadi selesai, buat data absensi jika belum ada
-            if ($request->status === 'selesai' && $transaksi->status !== 'selesai' && $transaksi->karyawan_id) {
-                \App\Models\Absensi::firstOrCreate([
-                    'karyawan_id' => $transaksi->karyawan_id,
-                    'tanggal' => $transaksi->tanggal
-                ]);
-            }
-
             $transaksi->status = $request->status;
         }
 

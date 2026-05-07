@@ -147,17 +147,7 @@
             border-color: #C48989;
             background-color: rgba(196, 137, 137, 0.02);
         }
-        #map {
-            height: 400px;
-            width: 100%;
-            border-radius: 15px;
-        }
-        .leaflet-container {
-            z-index: 1;
-        }
     </style>
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 
     <div class="profile-wrapper">
         <div class="container">
@@ -204,17 +194,6 @@
                     @if(session('error'))
                         <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 10px;">
                             <i class="fa-solid fa-circle-exclamation me-2"></i> {{ session('error') }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    @endif
-
-                    @if($errors->any())
-                        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 10px;">
-                            <ul class="mb-0">
-                                @foreach($errors->all() as $error)
-                                    <li><i class="fa-solid fa-circle-exclamation me-2"></i> {{ $error }}</li>
-                                @endforeach
-                            </ul>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
                     @endif
@@ -285,12 +264,7 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Alamat</label>
-                                    <div class="input-group">
-                                        <input type="text" name="address" id="profile_address" class="form-control" value="{{ old('address', $user->address) }}" placeholder="Contoh: Jl. Merdeka No. 123, Subang">
-                                        <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#mapModal">
-                                            <i class="fa-solid fa-map-location-dot"></i>
-                                        </button>
-                                    </div>
+                                    <input type="text" name="address" class="form-control" value="{{ old('address', $user->address) }}" placeholder="Subang">
                                 </div>
                                 <div class="col-md-12 mb-4 mt-3">
                                     <div class="p-3 bg-light rounded-3">
@@ -391,27 +365,14 @@
                                 <i class="fa-solid fa-location-dot me-2"></i>
                                 {{ $user->address ?? 'Alamat belum diatur' }}
                             </p>
-                             <div class="d-flex gap-2">
-                                @if($user->address)
-                                    <button class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;" data-bs-toggle="modal" data-bs-target="#mapModal" data-source="direct">
-                                        <i class="fa-solid fa-edit me-1"></i> Edit Alamat
-                                    </button>
-                                @else
-                                    <button class="btn btn-sm btn-outline-primary" style="border-radius: 8px; color: #C48989; border-color: #C48989;" data-bs-toggle="modal" data-bs-target="#mapModal" data-source="direct">
-                                        <i class="fa-solid fa-plus me-1"></i> Tambah Alamat
-                                    </button>
-                                @endif
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;" onclick="switchTab('edit')">
+                                    <i class="fa-solid fa-edit me-1"></i> Edit Alamat
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" style="border-radius: 8px; color: #C48989; border-color: #C48989;">
+                                    <i class="fa-solid fa-plus me-1"></i> Tambah Alamat
+                                </button>
                             </div>
-                            
-                            <!-- Hidden form for direct address update -->
-                            <form id="direct-address-form" action="{{ route('profile.update') }}" method="POST" style="display: none;">
-                                @csrf
-                                @method('PUT')
-                                <input type="hidden" name="name" value="{{ $user->name }}">
-                                <input type="hidden" name="email" value="{{ $user->email }}">
-                                <input type="hidden" name="phone" value="{{ $user->phone }}">
-                                <input type="hidden" name="address" id="direct_address_input">
-                            </form>
                         </div>
                     </div>
                 </div>
@@ -458,39 +419,6 @@
         </div>
     </div>
 
-    <!-- Modal Map -->
-    <div class="modal fade" id="mapModal" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content" style="border-radius: 20px; border: none; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
-                <div class="modal-header border-0 pb-0 pt-4 px-4">
-                    <h5 class="modal-title fw-bold" id="mapModalLabel">Pilih Lokasi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="input-group mb-3">
-                        <input type="text" id="search_address" class="form-control" placeholder="Cari lokasi atau nama jalan..." style="border-radius: 10px 0 0 10px;">
-                        <button class="btn btn-primary" type="button" id="btn_search" style="border-radius: 0 10px 10px 0; background-color: #C48989; border-color: #C48989;">
-                            <i class="fa-solid fa-search"></i>
-                        </button>
-                    </div>
-                    <p class="small text-muted mb-3"><i class="fa-solid fa-circle-info me-1"></i> Klik pada peta untuk memilih lokasi atau geser penanda.</p>
-                    <div id="map"></div>
-                    <div class="mt-3">
-                        <label class="form-label small fw-bold">Alamat Terdeteksi:</label>
-                        <textarea id="temp_address" class="form-control" rows="2" readonly style="background-color: #f8f9fa; border-radius: 10px; font-size: 13px;"></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 p-4 pt-0">
-                    <button type="button" class="btn btn-light px-4 py-2" data-bs-dismiss="modal" style="border-radius: 10px; font-weight: 600;">Batal</button>
-                    <button type="button" id="confirmLocation" class="btn btn-primary px-4 py-2" style="border-radius: 10px; font-weight: 600; background-color: #C48989; border-color: #C48989;">Gunakan Lokasi Ini</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    
     <script>
         function switchTab(tab) {
             console.log('Switching to tab:', tab);
@@ -600,105 +528,6 @@
                     s.classList.remove('text-muted');
                     s.classList.add('text-warning');
                 });
-            }
-        });
-
-        let map, marker, activeSource = 'profile';
-        const mapModal = document.getElementById('mapModal');
-        
-        mapModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            activeSource = button.getAttribute('data-source') || 'profile';
-        });
-
-        mapModal.addEventListener('shown.bs.modal', function () {
-            if (!map) {
-                // Default coordinates (Subang)
-                const defaultLat = -6.5716;
-                const defaultLng = 107.7587;
-                
-                map = L.map('map', {
-                    center: [defaultLat, defaultLng],
-                    zoom: 16
-                });
-                
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                }).addTo(map);
-                
-                // Pin tetap di tengah peta
-                marker = L.marker(map.getCenter(), {
-                    interactive: false,
-                    zIndexOffset: 1000
-                }).addTo(map);
-                
-                function updateAddress(lat, lng, setMap = false) {
-                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`)
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.display_name) {
-                                document.getElementById('temp_address').value = data.display_name;
-                                if (setMap) {
-                                    map.setView([lat, lng], 16);
-                                }
-                            }
-                        });
-                }
-
-                // Setiap kali peta digeser, pindahkan marker ke tengah dan update alamat
-                map.on('move', function() {
-                    marker.setLatLng(map.getCenter());
-                });
-
-                map.on('moveend', function() {
-                    const center = map.getCenter();
-                    updateAddress(center.lat, center.lng);
-                });
-
-                // Search Logic
-                const searchInput = document.getElementById('search_address');
-                const searchBtn = document.getElementById('btn_search');
-
-                function performSearch() {
-                    const query = searchInput.value;
-                    if (query.length < 3) return;
-                    
-                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`)
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data && data.length > 0) {
-                                const lat = data[0].lat;
-                                const lon = data[0].lon;
-                                updateAddress(lat, lon, true);
-                            } else {
-                                alert('Lokasi tidak ditemukan');
-                            }
-                        });
-                }
-
-                searchBtn.addEventListener('click', performSearch);
-                searchInput.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') performSearch();
-                });
-
-                // Initial address fetch
-                updateAddress(defaultLat, defaultLng);
-            } else {
-                map.invalidateSize();
-            }
-        });
-
-        document.getElementById('confirmLocation').addEventListener('click', function() {
-            const address = document.getElementById('temp_address').value;
-            if (address) {
-                if (activeSource === 'direct') {
-                    document.getElementById('direct_address_input').value = address;
-                    document.getElementById('direct-address-form').submit();
-                } else {
-                    document.getElementById('profile_address').value = address;
-                    const modal = bootstrap.Modal.getInstance(mapModal);
-                    modal.hide();
-                }
             }
         });
     </script>
