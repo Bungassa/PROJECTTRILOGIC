@@ -181,6 +181,8 @@ class HomeController extends Controller
                 $data['layanans'] = \App\Models\Layanan::all();
             } elseif ($request->path() === 'index') {
                 $data['layanans'] = \App\Models\Layanan::take(4)->get();
+            } elseif ($request->path() === 'about') {
+                $data['testimonis'] = \App\Models\Testimoni::with('user', 'transaksi.layanan')->latest()->take(6)->get();
             }
             return view($request->path(), $data);
         } else {

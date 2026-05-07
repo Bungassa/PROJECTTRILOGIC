@@ -210,112 +210,45 @@
               </div>
             </div>
             <div class="col-lg-8">
-              <div class="cs_slider_activate">
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_1.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="4.5">
-                        <div class="cs_rating_percentage"></div>
+            <div class="cs_slider_activate">
+
+            @if(isset($testimonis) && $testimonis->count() > 0)
+              @foreach($testimonis as $t)
+              <div class="cs_slide">
+                <div class="cs_testimonial cs_style_1 cs_pt_20">
+                  <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
+                    <div class="cs_testimonial_img cs_mb_15">
+                      <div class="cs_height_75 cs_width_75 rounded-circle bg-light d-flex align-items-center justify-content-center fs-2 text-muted mx-auto">
+                        <i class="fa-solid fa-user"></i>
                       </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Darlene Robertson</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Web design</p>
                     </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_2.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="5">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Carol McCarthy</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Product manager</p>
+                    <div class="cs_rating text-accent cs_mb_15 text-center" data-rating="{{ $t->rating }}">
+                      <div class="cs_rating_percentage mx-auto"></div>
                     </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_3.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="4">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Peter Johnson</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Web developer</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_4.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="5">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Max Lawrence</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Digital marketing</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_1.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="4.5">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Darlene Robertson</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Web design</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_2.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="5">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Carol McCarthy</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Product manager</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_3.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="4">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Peter Johnson</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Web developer</p>
-                    </div>
-                  </div>
-                </div>
-                <div class="cs_slide">
-                  <div class="cs_testimonial cs_style_1 cs_pt_20">
-                    <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
-                      <div class="cs_testimonial_img cs_mb_15"><img src="assets/img/avatar_4.png" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle"></div>
-                      <div class="cs_rating text-accent cs_mb_15" data-rating="5">
-                        <div class="cs_rating_percentage"></div>
-                      </div>
-                      <p class="cs_mb_14">I've been using [business name] for the past year and I'm so glad I did. Their products and services are top-notch and their customer service is amazing. I would highly recommend them to anyone</p>
-                      <h3 class="cs_fs_18 cs_mb_2 cs_lh_base">Max Lawrence</h3>
-                      <p class="m-0 cs_fs_14 cs_lh_base">Digital marketing</p>
-                    </div>
+                    <p class="cs_mb_14 text-center">"{{ $t->pesan }}"</p>
+                    <h3 class="cs_fs_18 cs_mb_2 cs_lh_base text-center">{{ $t->user->name }}</h3>
+                    <p class="m-0 cs_fs_14 cs_lh_base text-center">{{ $t->transaksi->layanan->nama }}</p>
                   </div>
                 </div>
               </div>
+              @endforeach
+            @else
+              <div class="cs_slide">
+                <div class="cs_testimonial cs_style_1 cs_pt_20">
+                  <div class="cs_testimonial_in bg-white shadow-sm cs_pl_30 cs_pr_30 cs_pb_27 cs_pt_1 cs_rounded_10">
+                    <div class="cs_testimonial_img cs_mb_15"><img src="{{ asset('assets/img/avatar_1.png') }}" alt="Avatar" class="cs_height_75 cs_width_75 rounded-circle mx-auto d-block"></div>
+                    <div class="cs_rating text-accent cs_mb_15 text-center" data-rating="5">
+                      <div class="cs_rating_percentage mx-auto"></div>
+                    </div>
+                    <p class="cs_mb_14 text-center">Layanan yang luar biasa! Sangat membantu merilekskan tubuh setelah seharian bekerja.</p>
+                    <h3 class="cs_fs_18 cs_mb_2 cs_lh_base text-center">Pelanggan Setia</h3>
+                    <p class="m-0 cs_fs_14 cs_lh_base text-center">Family Refleksi</p>
+                  </div>
+                </div>
+              </div>
+            @endif
+
+          </div>
             </div>
           </div>
         </div>
