@@ -515,6 +515,7 @@
             </div>
         </div>
     </div>
+</div>
 
     <!-- Modal Testimoni -->
     <div class="modal fade" id="modalTestimoni" tabindex="-1" aria-labelledby="modalTestimoniLabel" aria-hidden="true">
@@ -556,6 +557,9 @@
     </div>
 
     <script>
+        // Global variables
+        window.leafletMaps = [];
+
         function switchTab(tab) {
             console.log('Switching to tab:', tab);
             // Hide all sections
@@ -749,7 +753,6 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const mapContainers = document.querySelectorAll('.map-container-sync');
-            window.leafletMaps = [];
 
             mapContainers.forEach(container => {
                 const containerId = container.id;
