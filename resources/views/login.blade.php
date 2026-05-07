@@ -322,9 +322,6 @@
     }
     
     /* Submit Button */
-    .cs_form_submit {
-    }
-    
     .cs_btn_login {
         background: linear-gradient(135deg, #AB6F6E 0%, #C48989 100%);
         border: none;

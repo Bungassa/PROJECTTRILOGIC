@@ -448,11 +448,11 @@
                     </div>
 
                     <!-- Alamat Saya Section -->
-                    <div id="section-address" class="profile-content-card" style="display: none;">
+                    <div id="section-address" class="profile-content-card" style="display: none;" data-has-address="{{ $user->address ? 'true' : 'false' }}">
                         <h3 class="section-title">Alamat Saya</h3>
                         
                         <!-- Address Display Card -->
-                        <div id="address-display" class="address-card" style="{{ !$user->address ? 'display: none;' : '' }}">
+                        <div id="address-display" class="address-card {{ !$user->address ? 'd-none' : '' }}">
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <h6 class="fw-bold mb-0">Alamat Utama</h6>
                                 <span class="badge bg-success small">Default</span>
@@ -469,7 +469,7 @@
                         </div>
 
                         <!-- No Address State -->
-                        <div id="address-empty" class="text-center py-4" style="{{ $user->address ? 'display: none;' : '' }}">
+                        <div id="address-empty" class="text-center py-4 {{ $user->address ? 'd-none' : '' }}">
                             <i class="fa-solid fa-map-marked-alt fs-1 text-muted mb-3 d-block"></i>
                             <p class="text-muted">Anda belum mengatur alamat pengiriman/layanan.</p>
                             <button class="btn btn-save btn-sm" onclick="toggleAddressEdit(true)">
@@ -617,7 +617,8 @@
             const display = document.getElementById('address-display');
             const empty = document.getElementById('address-empty');
             const form = document.getElementById('address-form-wrapper');
-            const hasAddress = {{ $user->address ? 'true' : 'false' }};
+            const addressSection = document.getElementById('section-address');
+            const hasAddress = addressSection ? addressSection.getAttribute('data-has-address') === 'true' : false;
 
             if (show) {
                 if (display) display.style.display = 'none';
